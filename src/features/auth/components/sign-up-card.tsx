@@ -10,17 +10,15 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
 import Link from "next/link"
+import { registerSchema } from "../schemas"
+import { useRegister } from "../api/use-register"
 
-
-const formSchema = z.object({
-    name: z.string().trim().min(1, "Required"),
-    email: z.string().trim().min(1, "Required").email("Invalid email address"),
-    password: z.string().min(8, "Password must be at least 8 characters")
-})
 
 export const SignUpCard = () => {
-    const form = useForm<z.infer<typeof formSchema>>({
-        resolver: zodResolver(formSchema),
+    const { mutate } = useRegister()
+
+    const form = useForm<z.infer<typeof registerSchema>>({
+        resolver: zodResolver(registerSchema),
         defaultValues: {
             name: "",
             email: "",
@@ -28,8 +26,8 @@ export const SignUpCard = () => {
         }
     })
 
-    const onSubmit = (data: z.infer<typeof formSchema>) => {
-        console.log(data)
+    const onSubmit = (values: z.infer<typeof registerSchema>) => {
+        mutate({ json: values })
     }
 
     return (
